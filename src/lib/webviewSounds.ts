@@ -33,6 +33,7 @@ export const webviewSoundScript = `
 const pageCues: readonly InteractionCue[] = ["tap", "select", "toggle", "open", "close", "navigate"];
 
 export function handleWebViewSound({ nativeEvent }: WebViewMessageEvent) {
+  if (nativeEvent.data.length > 128 || !nativeEvent.data.includes("moviesflix:interaction")) return;
   try {
     const message = JSON.parse(nativeEvent.data);
     if (message?.type === "moviesflix:interaction" && pageCues.includes(message.cue)) playSound(message.cue);

@@ -1,4 +1,4 @@
-import { Star } from "lucide-react-native";
+import { Star } from "@/components/icons";
 import { colors } from "@/constants/theme";
 
 /** Ports ui/Icons/StarIcon.jsx — now backed by lucide-react-native's Star icon (filled, to read as a rating glyph). */

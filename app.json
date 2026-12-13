@@ -2,14 +2,14 @@
   "expo": {
     "name": "MoviesFlix",
     "slug": "moviesflix-native",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "moviesflix",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#300b07",
     "android": {
-      "versionCode": 4,
+      "versionCode": 5,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES"
       ],
@@ -26,15 +26,25 @@
         "UIStatusBarHidden": true
       }
     },
-    "androidStatusBar": {
-      "hidden": true
-    },
     "web": {
       "output": "static",
       "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
+      "./plugins/withLauncherInset",
+      ["expo-status-bar", { "hidden": true }],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              { "fontFamily": "Astralaga", "fontDefinitions": [{ "path": "./assets/fonts/astralaga.ttf", "weight": 400 }] },
+              { "fontFamily": "Primary", "fontDefinitions": [{ "path": "./assets/fonts/primary.ttf", "weight": 400 }] }
+            ]
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {

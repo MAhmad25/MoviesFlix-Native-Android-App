@@ -60,7 +60,7 @@ export function SearchBar({
             style={[styles.input, inputStyle]}
           />
           <SearchField.ClearButton
-            variant="ghost"
+            style={{ backgroundColor: "transparent" }}
             feedbackVariant="none"
             background={null}
             iconProps={{ size: 14, color: colors.text }}

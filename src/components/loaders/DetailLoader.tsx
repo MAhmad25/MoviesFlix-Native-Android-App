@@ -6,7 +6,7 @@ const CAST_PLACEHOLDER_COUNT = 6;
 
 /**
  * Ports ui/Loaders/DetailLoader.jsx — shown on the Movie/TV details screens
- * while `useMovieDetails`/`useTvDetails` loads. Mirrors movie/[id]/index.tsx:
+ * while `useMediaDetails` loads. Mirrors movie/[id]/index.tsx:
  * h-96 backdrop, title + tagline, genre chip row, rating/watch/trailer row,
  * a storyline paragraph, and a horizontal row of cast avatar chips.
  */

@@ -1,5 +1,6 @@
-import React, { createContext, memo, useContext } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { createContext, memo, useCallback, useContext, useState } from "react";
+import { Animated, StyleSheet, View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { Skeleton } from "heroui-native/skeleton";
 import type { IShimmerEffect, IShimmerGroup } from "./Shimmer.types";
 import { SHIMMER_PRESETS } from "./const";
@@ -11,6 +12,7 @@ interface ShimmerGroupSettings {
   preset: NonNullable<IShimmerGroup["preset"]>;
   shimmerColors?: string[];
   opacity: number;
+  pulse: Animated.Value;
 }
 
 const ShimmerSettingsContext = createContext<ShimmerGroupSettings | null>(null);
@@ -39,6 +41,16 @@ export const ShimmerEffect: React.FC<IShimmerEffect> = memo(function ShimmerEffe
   const effectOpacity = opacity ?? group?.opacity ?? style?.opacity ?? 1;
   const backgroundColor = style?.backgroundColor ?? theme.backgroundColor ?? "rgba(15,0,0,1)";
 
+  if (group && !children && !variant && group.variant === "pulse" && opacity === undefined) {
+    if (!(isLoading ?? group.isLoading)) return null;
+    return (
+      <Animated.View
+        className={className}
+        style={[styles.placeholder, style, { backgroundColor, opacity: group.pulse }]}
+      />
+    );
+  }
+
   return (
     <View className={className} style={[styles.placeholder, style, { opacity: effectOpacity }]}>
       <Skeleton
@@ -62,9 +74,22 @@ export const ShimmerGroup: React.FC<IShimmerGroup> = memo(function ShimmerGroup(
   preset = "brand",
   shimmerColors,
   duration = 1300,
-  variant = "shimmer",
+  variant = "pulse",
   opacity = 1,
 }) {
+  // Share one native animation across all tiles and stop it when the screen loses focus.
+  const [pulse] = useState(() => new Animated.Value(opacity));
+  useFocusEffect(useCallback(() => {
+    if (!isLoading || variant !== "pulse") return;
+    const config = { duration: duration / 2, useNativeDriver: process.env.EXPO_OS !== "web", isInteraction: false };
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { ...config, toValue: opacity * 0.4 }),
+      Animated.timing(pulse, { ...config, toValue: opacity }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [duration, isLoading, opacity, pulse, variant]));
+
   return (
     <ShimmerSettingsContext.Provider
       value={{
@@ -74,6 +99,7 @@ export const ShimmerGroup: React.FC<IShimmerGroup> = memo(function ShimmerGroup(
         preset,
         shimmerColors,
         opacity,
+        pulse,
       }}
     >
       {children}

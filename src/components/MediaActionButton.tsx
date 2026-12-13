@@ -1,6 +1,5 @@
-import { View, StyleSheet } from "react-native";
-import { Download, Play, Tv } from "lucide-react-native";
-import { Button } from "heroui-native/button";
+import { Pressable, Text, View, StyleSheet } from "react-native";
+import { Download, Play, Tv } from "@/components/icons";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
 import { playSound, type InteractionCue } from "@/lib/interactionSounds";
@@ -23,28 +22,26 @@ export function MediaActionButton({ action, onPress, disabled = false, sound = "
   const foreground = primary ? colors.card : colors.text;
   return (
     <View style={styles.cell}>
-      <Button
-        variant={primary ? "primary" : "outline"}
-        size="md"
-        feedbackVariant="scale"
-        background={null}
-        isDisabled={disabled}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={() => { playSound(sound, { emphasis: "strong" }); onPress(); }}
         accessibilityLabel={label}
-        style={[styles.button, primary ? styles.primaryButton : styles.secondaryButton]}
+        style={({ pressed }) => [styles.button, primary ? styles.primaryButton : styles.secondaryButton, { opacity: disabled ? 0.5 : pressed ? 0.75 : 1 }]}
       >
         <View style={styles.label}>
           <Icon size={17} color={foreground} fill={action === "trailer" ? foreground : "none"} />
-          <Button.Label style={{ color: foreground, fontFamily: fonts.body, fontSize: 13, fontWeight: "700" }}>{label}</Button.Label>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: foreground, fontFamily: fonts.body, fontSize: 13, fontWeight: "700" }}>{label}</Text>
         </View>
-      </Button>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   cell: { flex: 1, minWidth: 0 },
-  button: { minHeight: 48, borderRadius: 14, paddingHorizontal: 8 },
+  button: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderRadius: 14, paddingHorizontal: 6 },
   primaryButton: { backgroundColor: colors.accent, borderColor: colors.accent },
   secondaryButton: { borderColor: "rgba(255,121,73,0.5)" },
   label: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },

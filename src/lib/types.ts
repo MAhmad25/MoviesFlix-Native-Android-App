@@ -70,28 +70,16 @@ export interface EpisodeItem {
   vote_average?: number;
 }
 
-export interface MovieDetailBundle {
+export interface MediaDetails {
   detail: MediaItem & {
     genres: Genre[];
-    runtime: number;
+    runtime?: number;
     tagline?: string;
     status?: string;
-  };
-  cast: { cast: CastMember[]; crew: CastMember[] };
-  recommended: MediaItem[];
-  trailer?: VideoItem;
-  reviews: ReviewItem[];
-}
-
-export interface TvDetailBundle {
-  detail: MediaItem & {
-    genres: Genre[];
-    tagline?: string;
-    status?: string;
-    seasons: SeasonItem[];
+    seasons?: SeasonItem[];
     number_of_seasons?: number;
   };
-  cast: { cast: CastMember[]; crew: CastMember[] };
+  cast: CastMember[];
   recommended: MediaItem[];
   trailer?: VideoItem;
   reviews: ReviewItem[];

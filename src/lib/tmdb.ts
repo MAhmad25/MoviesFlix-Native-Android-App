@@ -1,4 +1,5 @@
-import axios from "axios";
+import { create } from "axios";
+import type { MediaDetails, MediaItem, PersonDetailBundle, VideoItem } from "./types";
 
 /**
  * Ported from the web app's src/utils/axios.js.
@@ -6,7 +7,7 @@ import axios from "axios";
  * so set EXPO_PUBLIC_TMDB_BASE_URL / EXPO_PUBLIC_TMDB_KEY in your .env
  * (see .env.example).
  */
-export const tmdb = axios.create({
+export const tmdb = create({
   baseURL: process.env.EXPO_PUBLIC_TMDB_BASE_URL || "https://api.themoviedb.org/3",
   timeout: 30_000,
   headers: {
@@ -17,11 +18,67 @@ export const tmdb = axios.create({
 
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
 
-export type ImageSize = "w92" | "w200" | "w300" | "w500" | "w780" | "original";
+export type ImageSize = "w92" | "w185" | "w300" | "w342" | "w500" | "w780" | "h632";
 
 /** Builds a TMDB image URL, or null when no path is available. */
 export function tmdbImage(path?: string | null, size: ImageSize = "w500"): string | null {
   return path ? `${IMAGE_BASE}/${size}${path}` : null;
+}
+
+export function cardImage(item: MediaItem) {
+  if (item.backdrop_path) return tmdbImage(item.backdrop_path, "w300");
+  if (item.poster_path) return tmdbImage(item.poster_path, "w342");
+  return tmdbImage(item.profile_path, "w185");
+}
+
+type Page = { results: MediaItem[]; total_pages?: number };
+const firstPages = new Map<string, { page: Page; expires: number }>();
+
+export async function getTmdbPage(path: string, signal: AbortSignal, cache = !path.startsWith("search/")): Promise<Page> {
+  const cached = firstPages.get(path);
+  if (cached && cached.expires > Date.now()) return cached.page;
+
+  const { data } = await tmdb.get<Page>(path, { signal });
+  if (!Array.isArray(data.results)) throw new Error("Invalid TMDB results");
+  // Reuse Home rows and recently selected filters, never search terms or scroll history.
+  if (!signal.aborted && cache) {
+    firstPages.delete(path);
+    if (firstPages.size >= 16) firstPages.delete(firstPages.keys().next().value!);
+    firstPages.set(path, { page: data, expires: Date.now() + 300_000 });
+  }
+  return data;
+}
+
+function youtubeTrailer(videos?: VideoItem[]) {
+  return videos?.find((video) => video.site === "YouTube" && video.type === "Trailer");
+}
+
+export async function loadMedia(path: string, signal: AbortSignal): Promise<MediaDetails> {
+  const { data } = await tmdb.get(path, {
+    signal,
+    params: { append_to_response: "credits,recommendations,videos,reviews" },
+  });
+  const { credits, reviews, recommendations, videos, ...detail } = data;
+  if (!detail.id) throw new Error("Invalid TMDB details");
+  return {
+    detail,
+    cast: credits?.cast?.slice(0, 12) ?? [],
+    recommended: recommendations?.results?.slice(0, 12) ?? [],
+    reviews: reviews?.results ?? [],
+    trailer: youtubeTrailer(videos?.results),
+  };
+}
+
+export async function loadPerson(path: string, signal: AbortSignal): Promise<PersonDetailBundle> {
+  const { data } = await tmdb.get(path, { signal, params: { append_to_response: "movie_credits" } });
+  const { movie_credits, ...detail } = data;
+  if (!detail.id) throw new Error("Invalid TMDB person");
+  return { detail, credits: { cast: movie_credits?.cast ?? [] } };
+}
+
+export async function loadTrailer(path: string, signal: AbortSignal) {
+  const { data } = await tmdb.get<{ results: VideoItem[] }>(path, { signal });
+  return youtubeTrailer(data.results)?.key;
 }
 
 /** Title fallback chain used across the web app's cards. */

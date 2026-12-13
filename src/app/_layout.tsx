@@ -5,7 +5,7 @@ import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { Image, Text, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { HeroUINativeProvider } from "heroui-native/provider";
@@ -22,131 +22,108 @@ const heroUIConfig = {
   devInfo: { stylingPrinciples: false },
 } as const;
 
+function AppControls() {
+  const pathname = usePathname();
+  const fullscreen = /\/(trailer|watch|download)(\/|$)/.test(pathname);
+  return (
+    <>
+      {!fullscreen && <NavBar pathname={pathname} />}
+      <AppUpdateManager suppressPrompt={fullscreen} />
+    </>
+  );
+}
+
 export default function RootLayout() {
-      const pathname = usePathname();
+  const [fontsLoaded, fontError] = useFonts(process.env.EXPO_OS === "android" && !__DEV__ ? {} : {
+    Astralaga: require("@/assets/fonts/astralaga.ttf"),
+    Primary: require("@/assets/fonts/primary.ttf"),
+  });
 
-      const [fontsLoaded] = useFonts({
-            Astralaga: require("@/assets/fonts/astralaga.ttf"),
-            Primary: require("@/assets/fonts/primary.ttf"),
-      });
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hide();
+  }, [fontsLoaded, fontError]);
 
-      useEffect(() => {
-            SplashScreen.hideAsync();
-      }, []);
+  if (!fontsLoaded && !fontError) return null;
 
-      if (!fontsLoaded) {
-            return (
-                  <View
-                        style={{
-                              flex: 1,
-                              alignItems: "center",
-                              justifyContent: "center",
-                              backgroundColor: colors.background,
-                        }}
-                  >
-                        <StatusBar hidden />
-                        <Image source={require("@/assets/images/icon.png")} resizeMode="contain" style={{ width: 180, height: 180 }} />
-                        <Text
-                              style={{
-                                    marginTop: 24,
-                                    color: colors.text,
-                                    fontSize: 30,
-                                    fontWeight: "700",
-                              }}
-                        >
-                              MoviesFlix
-                        </Text>
-                  </View>
-            );
-      }
+  return (
+    <SafeAreaProvider>
+      <SoundProvider>
+        <GestureHandlerRootView
+          style={{
+            flex: 1,
+            backgroundColor: colors.background,
+          }}
+        >
+          <HeroUINativeProvider config={heroUIConfig}>
+            <StatusBar hidden />
 
-      // Fullscreen media routes
-      const isMediaScreen = pathname.includes("/trailer") || pathname.includes("/watch");
-      const isDownloadScreen = pathname.includes("/download");
+            <View style={{ flex: 1 }}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  freezeOnBlur: true,
+                  statusBarHidden: true,
+                  contentStyle: {
+                    backgroundColor: colors.background,
+                  },
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
 
-      return (
-            <SafeAreaProvider>
-                  <SoundProvider>
-                        <GestureHandlerRootView
-                              style={{
-                                    flex: 1,
-                                    backgroundColor: colors.background,
-                              }}
-                        >
-                              <HeroUINativeProvider config={heroUIConfig}>
-                              <StatusBar hidden />
+                <Stack.Screen name="movie/[id]/index" />
+                <Stack.Screen name="movie/[id]/download" />
 
-                              <View style={{ flex: 1 }}>
-                                    <Stack
-                                          screenOptions={{
-                                                headerShown: false,
-                                                statusBarHidden: true,
-                                                contentStyle: {
-                                                      backgroundColor: colors.background,
-                                                },
-                                          }}
-                                    >
-                                          <Stack.Screen name="index" />
-                                          <Stack.Screen name="movies" />
-                                          <Stack.Screen name="tv" />
-                                          <Stack.Screen name="people" />
-                                          <Stack.Screen name="search" />
+                <Stack.Screen
+                  name="movie/[id]/trailer"
+                  options={{
+                    presentation: "fullScreenModal",
+                    orientation: "landscape",
+                    navigationBarHidden: true,
+                    statusBarHidden: true,
+                  }}
+                />
 
-                                          <Stack.Screen name="movie/[id]/index" />
-                                          <Stack.Screen name="movie/[id]/download" />
+                <Stack.Screen
+                  name="movie/[id]/watch"
+                  options={{
+                    presentation: "fullScreenModal",
+                    orientation: "landscape",
+                    navigationBarHidden: true,
+                    statusBarHidden: true,
+                  }}
+                />
 
-                                          <Stack.Screen
-                                                name="movie/[id]/trailer"
-                                                options={{
-                                                      presentation: "fullScreenModal",
-                                                      orientation: "landscape",
-                                                      navigationBarHidden: true,
-                                                      statusBarHidden: true,
-                                                }}
-                                          />
+                <Stack.Screen name="tv/[id]/index" />
+                <Stack.Screen name="tv/[id]/download/[season]/[episode]" />
 
-                                          <Stack.Screen
-                                                name="movie/[id]/watch"
-                                                options={{
-                                                      presentation: "fullScreenModal",
-                                                      orientation: "landscape",
-                                                      navigationBarHidden: true,
-                                                      statusBarHidden: true,
-                                                }}
-                                          />
+                <Stack.Screen
+                  name="tv/[id]/trailer"
+                  options={{
+                    presentation: "fullScreenModal",
+                    orientation: "landscape",
+                    navigationBarHidden: true,
+                    statusBarHidden: true,
+                  }}
+                />
 
-                                          <Stack.Screen name="tv/[id]/index" />
-                                          <Stack.Screen name="tv/[id]/download/[season]/[episode]" />
+                <Stack.Screen
+                  name="tv/[id]/watch/[season]/[episode]"
+                  options={{
+                    presentation: "fullScreenModal",
+                    orientation: "landscape",
+                    navigationBarHidden: true,
+                    statusBarHidden: true,
+                  }}
+                />
 
-                                          <Stack.Screen
-                                                name="tv/[id]/trailer"
-                                                options={{
-                                                      presentation: "fullScreenModal",
-                                                      orientation: "landscape",
-                                                      navigationBarHidden: true,
-                                                      statusBarHidden: true,
-                                                }}
-                                          />
+                <Stack.Screen name="person/[id]" />
+              </Stack>
+            </View>
 
-                                          <Stack.Screen
-                                                name="tv/[id]/watch/[season]/[episode]"
-                                                options={{
-                                                      presentation: "fullScreenModal",
-                                                      orientation: "landscape",
-                                                      navigationBarHidden: true,
-                                                      statusBarHidden: true,
-                                                }}
-                                          />
-
-                                          <Stack.Screen name="person/[id]" />
-                                    </Stack>
-                              </View>
-
-                              {!isMediaScreen && !isDownloadScreen && <NavBar />}
-                              <AppUpdateManager suppressPrompt={isMediaScreen || isDownloadScreen} />
-                              </HeroUINativeProvider>
-                        </GestureHandlerRootView>
-                  </SoundProvider>
-            </SafeAreaProvider>
-      );
+            <AppControls />
+          </HeroUINativeProvider>
+        </GestureHandlerRootView>
+      </SoundProvider>
+    </SafeAreaProvider>
+  );
 }

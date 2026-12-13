@@ -7,7 +7,7 @@ import type { SeasonItem } from "@/lib/types";
 
 /** Ports ui/SeasonCard.jsx — a poster card in the horizontal season row (replaces the web app's Coverflow, which has no RN equivalent). */
 export default function SeasonCard({ season, onPress }: { season: SeasonItem; onPress: () => void }) {
-      const src = tmdbImage(season.poster_path, "w500");
+      const src = tmdbImage(season.poster_path, "w342");
 
       return (
             <Pressable sound="open" onPress={onPress} className="h-64 w-40 shrink-0 gap-1.5">

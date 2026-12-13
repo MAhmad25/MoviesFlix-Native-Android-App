@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
-import { X } from "lucide-react-native";
+import { useIsFocused, useRouter } from "expo-router";
+import { X } from "@/components/icons";
 import { Button } from "heroui-native/button";
-import { WebView } from "react-native-webview";
+import { WebView, type WebViewProps } from "react-native-webview";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
 import { handleWebViewSound, webviewSoundScript } from "@/lib/webviewSounds";
@@ -18,6 +18,7 @@ export default function StreamScreen({ id, season, episode, type }: {
   type: "movie" | "tv";
 }) {
   const router = useRouter();
+  const focused = useIsFocused();
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [webViewAttempt, setWebViewAttempt] = useState(0);
@@ -49,32 +50,46 @@ export default function StreamScreen({ id, season, episode, type }: {
     setHasError(true);
     setIsLoading(false);
   }, []);
+  const handleHttpError = useCallback<NonNullable<WebViewProps["onHttpError"]>>(({ nativeEvent }) => {
+    // A provider's 403 can be an interactive browser check. Let it finish in the player.
+    if (nativeEvent.statusCode === 403) setIsLoading(false);
+    else if (nativeEvent.statusCode >= 400) handleLoadError();
+  }, [handleLoadError]);
+  const handleProcessExit = useCallback(() => {
+    if (webViewAttempt === 0) retry();
+    else handleLoadError();
+  }, [webViewAttempt, retry, handleLoadError]);
+
+  if (!focused) return null;
 
   return (
     <View style={styles.container}>
-      <WebView
-        key={webViewAttempt}
-        source={source}
-        style={styles.webview}
-        injectedJavaScript={webviewSoundScript}
-        injectedJavaScriptForMainFrameOnly
-        onMessage={handleWebViewSound}
-        onLoadStart={handleLoadStart}
-        onLoadEnd={handleLoadEnd}
-        onError={handleLoadError}
-        onRenderProcessGone={retry}
-        javaScriptEnabled
-        domStorageEnabled
-        cacheEnabled
-        cacheMode="LOAD_DEFAULT"
-        allowsFullscreenVideo
-        allowsInlineMediaPlayback
-        mediaPlaybackRequiresUserAction={false}
-        automaticallyAdjustContentInsets={false}
-        contentInsetAdjustmentBehavior="never"
-        androidLayerType="hardware"
-        originWhitelist={STREAM_ORIGINS}
-      />
+      {!hasError && (
+        <WebView
+          key={webViewAttempt}
+          source={source}
+          style={styles.webview}
+          injectedJavaScript={webviewSoundScript}
+          injectedJavaScriptForMainFrameOnly
+          onMessage={handleWebViewSound}
+          onLoadStart={handleLoadStart}
+          onLoadEnd={handleLoadEnd}
+          onError={handleLoadError}
+          onHttpError={handleHttpError}
+          onRenderProcessGone={handleProcessExit}
+          onContentProcessDidTerminate={handleProcessExit}
+          javaScriptEnabled
+          domStorageEnabled
+          cacheEnabled
+          cacheMode="LOAD_DEFAULT"
+          allowsFullscreenVideo
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          automaticallyAdjustContentInsets={false}
+          contentInsetAdjustmentBehavior="never"
+          originWhitelist={STREAM_ORIGINS}
+        />
+      )}
 
       {isLoading && !hasError && (
         <View pointerEvents="none" style={styles.loading}>
@@ -106,7 +121,8 @@ export default function StreamScreen({ id, season, episode, type }: {
         background={null}
         onPress={() => {
           playSound("navigate", { direction: "back" });
-          router.back();
+          if (router.canGoBack()) router.back();
+          else router.replace("/");
         }}
         accessibilityLabel="Close stream"
         style={styles.closeButton}
@@ -121,11 +137,15 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#080706" },
   webview: { flex: 1, width: "100%", backgroundColor: "#080706" },
   loading: {
-    ...StyleSheet.absoluteFill,
+    position: "absolute",
+    top: 16,
+    left: 16,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
     gap: 10,
-    backgroundColor: "#080706",
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: "rgba(8,7,6,0.8)",
   },
   statusText: { color: colors.muted, fontFamily: fonts.body, fontSize: 13 },
   errorPanel: {
@@ -146,6 +166,8 @@ const styles = StyleSheet.create({
     top: 16,
     width: 44,
     height: 44,
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.2)",
     borderRadius: 22,

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { SoundPressable as Pressable } from "@/components/SoundPressable";
 import { Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -5,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
-import { mediaTitle, mediaType, tmdbImage } from "@/lib/tmdb";
+import { cardImage, mediaTitle, mediaType } from "@/lib/tmdb";
 import type { MediaItem } from "@/lib/types";
 import { StarIcon } from "./icons/StarIcon";
 
@@ -19,17 +20,16 @@ interface CardProps {
 }
 
 /** Ports Components/ui/Card.jsx — used in sliders and the grid pages. */
-export default function Card({ item, type = "movie", width = 150, fluid = false }: CardProps) {
+export default memo(function Card({ item, type = "movie", width = 150, fluid = false }: CardProps) {
       const router = useRouter();
-      const path = item.backdrop_path || item.poster_path || item.profile_path || null;
-      const src = tmdbImage(path, "w500");
+      const src = cardImage(item);
       const resolvedType = mediaType(item, type);
 
       return (
-            <Pressable sound="navigate" onPress={() => router.push(`/${resolvedType}/${item.id}` as any)} style={fluid ? { flex: 1 } : { width }} className="shrink-0 overflow-hidden rounded-xl">
+            <Pressable sound="navigate" onPress={() => router.push(`/${resolvedType}/${item.id}` as any)} style={fluid ? { width: "100%" } : { width }} className="shrink-0 overflow-hidden rounded-xl">
                   <View style={{ backgroundColor: colors.card }} className="overflow-hidden rounded-xl">
                         <View className="relative h-40 w-full sm:h-56">
-                              <Image source={src ?? require("@/assets/images/no-image.jpg")} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={150} />
+                              <Image source={src ?? require("@/assets/images/no-image.jpg")} recyclingKey={src} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                               <LinearGradient colors={["transparent", colors.card]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 28 }} />
                         </View>
 
@@ -58,4 +58,4 @@ export default function Card({ item, type = "movie", width = 150, fluid = false 
                   </View>
             </Pressable>
       );
-}
+});

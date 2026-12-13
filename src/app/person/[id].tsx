@@ -2,25 +2,26 @@ import { SoundPressable as Pressable } from "@/components/SoundPressable";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { ScrollView, Text, View } from "react-native";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "@/components/icons";
 import { StarIcon } from "@/components/icons/StarIcon";
-import { PeopleDetailLoader } from "@/components/loaders/PeopleDetailLoader";
+import { FlashList } from "@shopify/flash-list";
+import { DetailPlaceholder } from "@/components/DetailList";
 import ViewCard from "@/components/ViewCard";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
-import { usePersonDetails } from "@/hooks/usePersonDetails";
+import { usePersonDetails } from "@/hooks/useDetails";
 import { tmdbImage } from "@/lib/tmdb";
 
 /** Ports Components/pages/People/PeopleDetails.jsx. */
 export default function PersonDetailsScreen() {
       const { id } = useLocalSearchParams<{ id: string }>();
       const router = useRouter();
-      const { data, loading } = usePersonDetails(id);
+      const { data, error, retry } = usePersonDetails(id);
 
-      if (loading || !data) return <PeopleDetailLoader />;
+      if (!data) return <DetailPlaceholder person error={error} retry={retry} />;
 
       const { detail, credits } = data;
-      const src = tmdbImage(detail.profile_path, "original");
+      const src = tmdbImage(detail.profile_path, "h632");
       const notableRoles = credits.cast.filter((item) => (item.vote_average ?? 0) >= 7).slice(0, 8);
 
       return (
@@ -87,15 +88,14 @@ export default function PersonDetailsScreen() {
                               Recent Projects:
                         </Text>
                         {credits.cast.length > 0 ? (
-                              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-                                    {credits.cast
-                                          .slice()
-                                          .reverse()
-                                          .slice(0, 20)
-                                          .map((item) => (
-                                                <ViewCard key={item.id} item={item} />
-                                          ))}
-                              </ScrollView>
+                              <FlashList
+                                    horizontal
+                                    data={credits.cast.slice(-20).reverse()}
+                                    showsHorizontalScrollIndicator={false}
+                                    ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
+                                    keyExtractor={(item, index) => `${item.id}-${index}`}
+                                    renderItem={({ item }) => <ViewCard item={item} />}
+                              />
                         ) : (
                               <Text style={{ color: colors.text, fontFamily: fonts.body }}>There are no recent projects.</Text>
                         )}

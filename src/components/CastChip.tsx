@@ -10,7 +10,7 @@ import type { CastMember } from "@/lib/types";
 /** Ports ui/Exclude.jsx — a round cast/crew avatar chip linking to the person's details. */
 export default function CastChip({ member }: { member: CastMember }) {
       const router = useRouter();
-      const src = tmdbImage(member.profile_path, "w300");
+      const src = tmdbImage(member.profile_path, "w185");
       const name = (member.name || member.original_name || "").slice(0, 14);
       const role = (member.character || member.job || "").slice(0, 18);
 

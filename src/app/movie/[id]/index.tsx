@@ -1,18 +1,14 @@
-import { SoundPressable as Pressable } from "@/components/SoundPressable";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { ScrollView, Text, View } from "react-native";
-import { X } from "lucide-react-native";
+import { Text, View } from "react-native";
+import DetailList, { DetailPlaceholder } from "@/components/DetailList";
 import { MediaActionButton } from "@/components/MediaActionButton";
-import Card from "@/components/Card";
-import CastChip from "@/components/CastChip";
 import { StarIcon } from "@/components/icons/StarIcon";
-import { DetailLoader } from "@/components/loaders/DetailLoader";
-import Review from "@/components/Review";
+
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
-import { useMovieDetails } from "@/hooks/useMovieDetails";
+import { useMediaDetails } from "@/hooks/useDetails";
 import { tmdbImage } from "@/lib/tmdb";
 import { openDownloadPage } from "@/lib/downloads";
 
@@ -20,18 +16,15 @@ import { openDownloadPage } from "@/lib/downloads";
 export default function MovieDetailsScreen() {
       const { id } = useLocalSearchParams<{ id: string }>();
       const router = useRouter();
-      const { data, loading } = useMovieDetails(id);
+      const { data, error, retry } = useMediaDetails("movie", id);
 
-      if (loading || !data) return <DetailLoader />;
+      if (!data) return <DetailPlaceholder error={error} retry={retry} />;
 
-      const { detail, cast, recommended, reviews } = data;
-      const backdrop = tmdbImage(detail.backdrop_path || detail.poster_path, "original");
+      const { detail, trailer } = data;
+      const backdrop = tmdbImage(detail.backdrop_path || detail.poster_path, "w780");
 
       return (
-            <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: 100 }}>
-                  <Pressable sound="navigate" soundDirection="back" onPress={() => router.back()} className="absolute right-5 top-14 z-10 rounded-full bg-white/30 p-2">
-                        <X size={18} color="black" />
-                  </Pressable>
+            <DetailList data={data} type="movie">
                   <View className="h-96 w-full">
                         <Image source={backdrop ?? require("@/assets/images/no-image.jpg")} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                         <LinearGradient colors={["transparent", colors.background]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "60%" }} />
@@ -70,7 +63,7 @@ export default function MovieDetailsScreen() {
                         </View>
                         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
                               <MediaActionButton action="watch" sound="navigate" onPress={() => router.push(`/movie/${id}/watch` as any)} />
-                              <MediaActionButton action="trailer" sound="navigate" onPress={() => router.push(`/movie/${id}/trailer` as any)} />
+                              <MediaActionButton action="trailer" sound="navigate" onPress={() => router.push({ pathname: "/movie/[id]/trailer", params: { id, video: trailer?.key } })} />
                               <MediaActionButton action="download" sound="navigate" onPress={() => { void openDownloadPage({ type: "movie", id }); }} />
                         </View>
 
@@ -80,46 +73,7 @@ export default function MovieDetailsScreen() {
                               </Text>
                               <Text style={{ color: colors.muted, fontFamily: fonts.body }}>{detail.overview || "No storyline available"}</Text>
                         </View>
-
-                        {cast.cast.length > 0 && (
-                              <View className="mt-2 gap-2">
-                                    <Text style={{ color: colors.text, fontFamily: fonts.heading }} className="text-xl font-bold">
-                                          Cast
-                                    </Text>
-                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-                                          {cast.cast.slice(0, 12).map((member) => (
-                                                <CastChip key={member.cast_id ?? member.id} member={member} />
-                                          ))}
-                                    </ScrollView>
-                              </View>
-                        )}
-
-                        {reviews.length > 0 && (
-                              <View className="mt-2 gap-2 border-t pt-3" style={{ borderColor: colors.muted }}>
-                                    <Text style={{ color: colors.text, fontFamily: fonts.heading }} className="text-xl font-bold">
-                                          Reviews ({reviews.length})
-                                    </Text>
-                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-                                          {reviews.slice(0, 8).map((review) => (
-                                                <Review key={review.id} review={review} />
-                                          ))}
-                                    </ScrollView>
-                              </View>
-                        )}
-
-                        {recommended.length > 0 && (
-                              <View className="mt-2 gap-2">
-                                    <Text style={{ color: colors.text, fontFamily: fonts.heading }} className="text-xl font-bold">
-                                          Similar Movies
-                                    </Text>
-                                    <View className="flex-row flex-wrap gap-3">
-                                          {recommended.slice(0, 12).map((item) => (
-                                                <Card key={item.id} item={item} type="movie" width={150} />
-                                          ))}
-                                    </View>
-                              </View>
-                        )}
                   </View>
-            </ScrollView>
+            </DetailList>
       );
 }

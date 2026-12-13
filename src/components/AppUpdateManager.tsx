@@ -54,9 +54,9 @@ export default function AppUpdateManager({ suppressPrompt = false }: AppUpdateMa
   const dismissedVersion = useRef<string | null>(null);
   const downloadTask = useRef<DownloadResumable | null>(null);
 
-  const checkForUpdate = useCallback(async (force = false) => {
+  const checkForUpdate = useCallback(async () => {
     if (Platform.OS !== "android" || checkInProgress.current) return;
-    if (!force && Date.now() - lastCheckedAt.current < CHECK_INTERVAL_MS) return;
+    if (Date.now() - lastCheckedAt.current < CHECK_INTERVAL_MS) return;
 
     checkInProgress.current = true;
     lastCheckedAt.current = Date.now();
@@ -65,9 +65,12 @@ export default function AppUpdateManager({ suppressPrompt = false }: AppUpdateMa
       const availableUpdate = await findAppUpdate();
       if (!availableUpdate || dismissedVersion.current === availableUpdate.version) return;
 
-      setUpdate((currentUpdate) =>
-        currentUpdate?.version === availableUpdate.version ? currentUpdate : availableUpdate,
-      );
+      if (update?.version !== availableUpdate.version) {
+        setDownloadedApkUri(null);
+        setProgress(null);
+        setInstallPermissionHelp(false);
+        setUpdate(availableUpdate);
+      }
       setIsVisible(true);
       setError(null);
     } catch {
@@ -75,38 +78,34 @@ export default function AppUpdateManager({ suppressPrompt = false }: AppUpdateMa
     } finally {
       checkInProgress.current = false;
     }
-  }, []);
+  }, [update]);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
 
-    void checkForUpdate(true);
-    const interval = setInterval(() => {
+    const checkWhenActive = () => {
       if (AppState.currentState === "active") void checkForUpdate();
-    }, CHECK_INTERVAL_MS);
+    };
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const startupCheck = setTimeout(() => {
+      checkWhenActive();
+      interval = setInterval(checkWhenActive, CHECK_INTERVAL_MS);
+    }, 4000);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void checkForUpdate();
     });
 
     return () => {
+      clearTimeout(startupCheck);
       clearInterval(interval);
       subscription.remove();
     };
   }, [checkForUpdate]);
 
   useEffect(() => {
-    let isActive = true;
-    setDownloadedApkUri(null);
-    setProgress(null);
-    setError(null);
-    setInstallPermissionHelp(false);
-
     const documentDirectory = FileSystem.documentDirectory;
-    if (!update || !documentDirectory) {
-      return () => {
-        isActive = false;
-      };
-    }
+    if (!update || !documentDirectory) return;
+    let isActive = true;
 
     const filenameVersion = update.version.replace(/[^\w.-]/g, "_");
     const savedApkUri = documentDirectory + "moviesflix-update-" + filenameVersion + ".apk";
@@ -244,9 +243,9 @@ export default function AppUpdateManager({ suppressPrompt = false }: AppUpdateMa
     }
   }, []);
 
-  if (Platform.OS !== "android") return null;
+  if (Platform.OS !== "android" || !update || !isVisible || suppressPrompt) return null;
 
-  const releaseNotes = update ? cleanReleaseNotes(update.notes) : "";
+  const releaseNotes = cleanReleaseNotes(update.notes);
   const actionLabel = isDownloading
     ? "Downloading update"
     : downloadedApkUri
@@ -255,7 +254,7 @@ export default function AppUpdateManager({ suppressPrompt = false }: AppUpdateMa
 
   return (
     <Modal
-      visible={isVisible && update !== null && !suppressPrompt}
+      visible
       transparent
       animationType="fade"
       statusBarTranslucent

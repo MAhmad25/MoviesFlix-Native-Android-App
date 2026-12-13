@@ -10,7 +10,7 @@ import { CastLoader } from "./loaders/CastLoader";
 /** Ports ui/TrendingContainer.jsx — the Home screen's "Trending Now" row with a movie/TV toggle. */
 export default function TrendingSection() {
   const [query, setQuery] = useState<"tv" | "movie">("tv");
-  const { data, loading, error } = useTmdbList(`trending/${query}/day`);
+  const { data, loading, error } = useTmdbList(`trending/${query}/day?page=1`);
 
   return (
     <View className="w-full px-4">

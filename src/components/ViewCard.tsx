@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
-import { mediaTitle, tmdbImage } from "@/lib/tmdb";
+import { cardImage, mediaTitle } from "@/lib/tmdb";
 import type { MediaItem } from "@/lib/types";
 import { StarIcon } from "./icons/StarIcon";
 
@@ -12,7 +12,7 @@ import { StarIcon } from "./icons/StarIcon";
 export default function ViewCard({ item, type = "movie" }: { item: MediaItem; type?: "movie" | "tv" }) {
       const router = useRouter();
       const resolvedType = item.media_type || type;
-      const src = tmdbImage(item.backdrop_path || item.poster_path, "w500");
+      const src = cardImage(item);
 
       return (
             <Pressable sound="navigate" onPress={() => router.push(`/${resolvedType}/${item.id}` as any)} className="h-56 w-40 shrink-0">

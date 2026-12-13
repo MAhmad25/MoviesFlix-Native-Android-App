@@ -65,7 +65,6 @@ const ParallaxCarouselItemComponent = <ItemT extends ParallaxCarouselItem>({
           styles.imageContainer,
           { width: innerWidth, height: innerHeight },
         ]}
-        renderToHardwareTextureAndroid
       >
         {item.image && (
           <AnimatedImage
@@ -248,6 +247,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   list: {
+    width: "100%",
     flexGrow: 0,
   },
   flatListContent: {

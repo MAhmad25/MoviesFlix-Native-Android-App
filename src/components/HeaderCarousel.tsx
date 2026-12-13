@@ -19,7 +19,7 @@ import SeasonModal from "./SeasonModal";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const ITEM_WIDTH = SCREEN_WIDTH - 56;
-const ITEM_HEIGHT = 440;
+export const HERO_HEIGHT = 440;
 const CARD_SPACING = 10;
 const AUTOPLAY_MS = 4500;
 
@@ -32,7 +32,7 @@ type HeroItem = MediaItem & { image: ImageSourcePropType };
  * paging FlatList. The data + rendered content (title, overview, rating,
  * details plus direct watch and download actions — still real TMDB trending data.
  */
-export default function HeaderCarousel() {
+export default function HeaderCarousel({ visible }: { visible: boolean }) {
   const { data, loading } = useTmdbList("trending/all/day");
   const router = useRouter();
   const carouselRef = useRef<ParallaxCarouselRef>(null);
@@ -42,11 +42,22 @@ export default function HeaderCarousel() {
   const [selectedSeason, setSelectedSeason] = useState<SeasonItem | null>(null);
   const [selectedTvId, setSelectedTvId] = useState<string | null>(null);
   const [openingTvId, setOpeningTvId] = useState<number | null>(null);
+  const seasonRequest = useRef<AbortController | null>(null);
+
+  useFocusEffect(useCallback(() => () => {
+    seasonRequest.current?.abort();
+    seasonRequest.current = null;
+    setOpeningTvId(null);
+  }, []));
 
   const openFirstSeason = useCallback(async (id: number) => {
+    seasonRequest.current?.abort();
+    const controller = new AbortController();
+    seasonRequest.current = controller;
     setOpeningTvId(id);
     try {
-      const { data: detail } = await tmdb.get(`/tv/${id}?language=en-US`);
+      const { data: detail } = await tmdb.get(`/tv/${id}?language=en-US`, { signal: controller.signal });
+      if (controller.signal.aborted) return;
       const season = detail.seasons?.find((entry: SeasonItem) => entry.season_number > 0 && entry.episode_count > 0);
       if (!season) {
         Alert.alert("Episodes unavailable", "This series does not have a season available to play yet.");
@@ -55,9 +66,13 @@ export default function HeaderCarousel() {
       setSelectedTvId(String(id));
       setSelectedSeason(season);
     } catch {
+      if (controller.signal.aborted) return;
       Alert.alert("Could not load series", "Check your connection and try the Watch or Download button again.");
     } finally {
-      setOpeningTvId(null);
+      if (seasonRequest.current === controller) {
+        seasonRequest.current = null;
+        setOpeningTvId(null);
+      }
     }
   }, []);
 
@@ -94,6 +109,7 @@ export default function HeaderCarousel() {
   }, []);
 
   useFocusEffect(useCallback(() => {
+    if (!visible || selectedSeason || openingTvId !== null) return;
     focusedRef.current = true;
     indexRef.current = Math.min(indexRef.current, Math.max(heroData.length - 1, 0));
     resumeAutoplay();
@@ -106,16 +122,16 @@ export default function HeaderCarousel() {
       pauseAutoplay();
       subscription.remove();
     };
-  }, [heroData.length, resumeAutoplay, pauseAutoplay]));
+  }, [heroData.length, resumeAutoplay, pauseAutoplay, visible, selectedSeason, openingTvId]));
 
   if (loading && heroData.length === 0) {
     return (
-      <View style={{ height: ITEM_HEIGHT, alignItems: "center" }}>
+      <View style={{ height: HERO_HEIGHT, alignItems: "center" }}>
         <ShimmerGroup duration={1300}>
           <Shimmer
             style={{
               width: ITEM_WIDTH,
-              height: ITEM_HEIGHT - CARD_SPACING * 2,
+              height: HERO_HEIGHT - CARD_SPACING * 2,
               marginTop: CARD_SPACING,
               borderRadius: 12,
             }}
@@ -128,13 +144,13 @@ export default function HeaderCarousel() {
   if (heroData.length === 0) return null;
 
   return (
-    <View style={{ height: ITEM_HEIGHT }}>
+    <View style={{ height: HERO_HEIGHT }}>
       <SeasonModal season={selectedSeason} tvId={selectedTvId ?? ""} onClose={() => { setSelectedSeason(null); setSelectedTvId(null); }} />
       <ParallaxCarousel
         ref={carouselRef}
         data={heroData}
         itemWidth={ITEM_WIDTH}
-        itemHeight={ITEM_HEIGHT}
+        itemHeight={HERO_HEIGHT}
         spacing={CARD_SPACING}
         parallaxIntensity={0.55}
         onIndexChange={handleIndexChange}

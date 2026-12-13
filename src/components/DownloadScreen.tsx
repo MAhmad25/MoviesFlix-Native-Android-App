@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft } from "@/components/icons";
 import { SoundPressable } from "./SoundPressable";
 import { MediaActionButton } from "./MediaActionButton";
 import { colors } from "@/constants/theme";

@@ -1,14 +1,25 @@
-import { FlatList } from "react-native";
+import { View } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import Card from "./Card";
 import type { MediaItem } from "@/lib/types";
 import { playSound } from "@/lib/interactionSounds";
 
 interface SliderProps {
-      data: MediaItem[];
-      type?: "movie" | "tv" | "person";
+  data: MediaItem[];
+  type?: "movie" | "tv" | "person";
 }
 
-/** Ports ui/Slider.jsx — a horizontal row of Cards. Uses FlatList instead of the web app's framer-motion drag. */
 export default function Slider({ data, type = "movie" }: SliderProps) {
-      return <FlatList horizontal showsHorizontalScrollIndicator={false} onScrollBeginDrag={() => playSound("select")} data={data} keyExtractor={(item, index) => `${item.id}-${index}`} contentContainerStyle={{ gap: 12, paddingRight: 12 }} renderItem={({ item }) => <Card item={item} type={type} width={150} />} />;
+  return (
+    <FlashList
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      onScrollBeginDrag={() => playSound("select")}
+      data={data}
+      keyExtractor={(item, index) => `${item.id}-${index}`}
+      ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
+      drawDistance={180}
+      renderItem={({ item }) => <Card item={item} type={type} />}
+    />
+  );
 }
