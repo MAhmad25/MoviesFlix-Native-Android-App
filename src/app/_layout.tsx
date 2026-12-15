@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { HeroUINativeProvider } from "heroui-native/provider";
 
 import NavBar from "@/components/NavBar";
+import { LibraryNotice } from "@/components/SaveButton";
 import AppUpdateManager from "@/components/AppUpdateManager";
 import { colors } from "@/constants/theme";
 import { SoundProvider } from "@/components/SoundProvider";
@@ -27,7 +28,7 @@ function AppControls() {
   const fullscreen = /\/(trailer|watch|download)(\/|$)/.test(pathname);
   return (
     <>
-      {!fullscreen && <NavBar pathname={pathname} />}
+      {!fullscreen && <><LibraryNotice /><NavBar pathname={pathname} /></>}
       <AppUpdateManager suppressPrompt={fullscreen} />
     </>
   );

@@ -25,7 +25,7 @@ export default function HomeSection({ path, title }: HomeSectionProps) {
                         </Text>
                         <View className="h-px flex-1" style={{ backgroundColor: colors.muted }} />
                   </View>
-                  <Slider data={data} type={path.startsWith("discover/tv") ? "tv" : "movie"} />
+                  <Slider data={data} type={path.startsWith("tv/") ? "tv" : "movie"} />
             </View>
       );
 }

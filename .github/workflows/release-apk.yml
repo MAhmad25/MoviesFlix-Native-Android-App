@@ -180,7 +180,7 @@ jobs:
             fi
           }
 
-          changes="Home loads rows as you scroll. Tabs keep your place and reuse loaded results. This update also reduces startup work, improves stream error recovery, and adds the new MoviesFlix icon."
+          changes="Save movies and shows to Watch Later or Favorites in My Library. Reopen recent searches, browse by streaming service and genre, and check where to watch in your country. Your lists and history stay on this device."
           source_notes="$changes Built from $GITHUB_REPOSITORY at commit $GITHUB_SHA."
           legacy_notes="$changes Built from [$GITHUB_REPOSITORY](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
 

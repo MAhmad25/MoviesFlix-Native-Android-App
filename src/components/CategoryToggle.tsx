@@ -10,17 +10,19 @@ interface Option {
 }
 
 interface CategoryToggleProps {
+  label?: string;
   options: Option[];
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function CategoryToggle({ options, value, onChange }: CategoryToggleProps) {
+export default function CategoryToggle({ options, value, onChange, label = "Category" }: CategoryToggleProps) {
   const selected = options.find((option) => option.value === value);
   const { height } = useWindowDimensions();
 
   return (
     <Select
+      style={{ flexShrink: 1 }}
       presentation="dialog"
       value={selected}
       isDisabled={options.length === 0}
@@ -37,16 +39,16 @@ export default function CategoryToggle({ options, value, onChange }: CategoryTog
         variant="unstyled"
         background={null}
         accessibilityRole="button"
-        accessibilityLabel={`Category: ${selected?.label ?? value}`}
+        accessibilityLabel={`${label}: ${selected?.label ?? value}`}
         style={styles.trigger}
       >
-        <Select.Value placeholder={selected?.label ?? "Trending"} style={styles.value} />
+        <Select.Value numberOfLines={1} placeholder={selected?.label ?? "Trending"} style={styles.value} />
         <Select.TriggerIndicator iconProps={{ size: 16, color: colors.accent }} />
       </Select.Trigger>
       <Select.Portal>
         <Select.Overlay />
         <Select.Content presentation="dialog" isSwipeable={false} style={[styles.content, { maxHeight: height * 0.82 }]}>
-          <Select.ListLabel style={styles.listLabel}>Choose a genre</Select.ListLabel>
+          <Select.ListLabel style={styles.listLabel}>{label}</Select.ListLabel>
           <ScrollView
             style={[styles.list, { maxHeight: height * 0.68 }]}
             contentContainerStyle={styles.listContent}
@@ -72,17 +74,18 @@ export default function CategoryToggle({ options, value, onChange }: CategoryTog
 
 const styles = StyleSheet.create({
   trigger: {
-    minHeight: 40,
+    minHeight: 44,
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
+    gap: 5,
+    paddingHorizontal: 9,
     borderWidth: 1,
     borderColor: "rgba(255,121,73,0.4)",
     borderRadius: 10,
     backgroundColor: colors.backgroundLight,
   },
-  value: { color: colors.text, fontFamily: fonts.body, fontSize: 13 },
+  value: { color: colors.text, fontFamily: fonts.body, fontSize: 13, flexShrink: 1 },
   content: { backgroundColor: colors.card },
   listLabel: { color: colors.text, fontFamily: fonts.heading, fontSize: 18, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 10 },
   list: { flexGrow: 0, paddingHorizontal: 10 },

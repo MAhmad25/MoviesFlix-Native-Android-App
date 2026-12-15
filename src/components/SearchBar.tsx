@@ -7,6 +7,8 @@ import { fonts } from "@/constants/fonts";
 import { playSound } from "@/lib/interactionSounds";
 
 export function SearchBar({
+  query,
+  onSubmit,
   placeholder = "Search",
   onSearch,
   onClear,
@@ -18,7 +20,6 @@ export function SearchBar({
   onSearchMount = () => {},
   tint = colors.accent,
 }: SearchBarProps) {
-  const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
   const handleChange = (text: string) => {
@@ -26,7 +27,6 @@ export function SearchBar({
       const key = text.length < query.length ? "delete" : text.endsWith(" ") ? "space" : "printable";
       playSound("type", { key });
     }
-    setQuery(text);
     onSearch?.(text);
   };
 
@@ -56,7 +56,7 @@ export function SearchBar({
               setIsFocused(false);
               if (!query) onSearchDone();
             }}
-            onSubmitEditing={() => playSound("type", { key: "enter" })}
+            onSubmitEditing={() => { playSound("type", { key: "enter" }); onSubmit?.(); }}
             style={[styles.input, inputStyle]}
           />
           <SearchField.ClearButton

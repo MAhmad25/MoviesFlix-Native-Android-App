@@ -4,6 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Text, View } from "react-native";
 import DetailList, { DetailPlaceholder } from "@/components/DetailList";
 import { MediaActionButton } from "@/components/MediaActionButton";
+import { SaveActions } from "@/components/SaveButton";
+import WhereToWatch from "@/components/WhereToWatch";
 import { StarIcon } from "@/components/icons/StarIcon";
 
 import { colors } from "@/constants/theme";
@@ -67,6 +69,8 @@ export default function MovieDetailsScreen() {
                               <MediaActionButton action="download" sound="navigate" onPress={() => { void openDownloadPage({ type: "movie", id }); }} />
                         </View>
 
+                        <SaveActions item={detail} type="movie" />
+                        <WhereToWatch type="movie" id={detail.id} />
                         <View className="mt-3 gap-1 border-t py-3" style={{ borderColor: colors.muted }}>
                               <Text style={{ color: colors.text, fontFamily: fonts.heading }} className="text-2xl font-semibold">
                                     Storyline

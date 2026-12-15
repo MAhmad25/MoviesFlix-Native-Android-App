@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Film, Home, Search, Tv, Users } from "@/components/icons";
+import { Film, Home, Library, Search, Tv, Users } from "@/components/icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/constants/theme";
 import { fonts } from "@/constants/fonts";
@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/search", label: "Search", Icon: Search },
   { href: "/people", label: "Celebrity", Icon: Users },
   { href: "/tv", label: "TV Shows", Icon: Tv },
+  { href: "/library", label: "Library", Icon: Library },
 ] as const;
 
 export default function NavBar({ pathname }: { pathname: string }) {
@@ -42,7 +43,7 @@ export default function NavBar({ pathname }: { pathname: string }) {
             >
               <View style={[styles.tabContent, selected && styles.activeTab]}>
                 <Icon size={20} color={color} />
-                <Text style={[styles.label, { color }]}>{label}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.label, { color }]}>{label}</Text>
               </View>
             </Pressable>
           );
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
   dock: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.backgroundLight },
   bar: { flexDirection: "row", height: 66, alignItems: "center", justifyContent: "space-around", paddingHorizontal: 6 },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 58, paddingHorizontal: 0, borderRadius: 10, overflow: "hidden" },
-  tabContent: { minWidth: 58, minHeight: 48, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 10, overflow: "hidden", paddingHorizontal: 3, paddingVertical: 4 },
+  tabContent: { width: "96%", maxWidth: 70, minHeight: 48, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 10, overflow: "hidden", paddingHorizontal: 2, paddingVertical: 4 },
   activeTab: { backgroundColor: colors.accent, borderRadius: 10 },
   label: { fontFamily: fonts.body, fontSize: 10, includeFontPadding: false },
 });

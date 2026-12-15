@@ -19,6 +19,7 @@ export default function TrendingSection() {
           Trending Now
         </Text>
         <CategoryToggle
+          label="Trending now"
           options={[
             { label: "TV", value: "tv" },
             { label: "Movies", value: "movie" },

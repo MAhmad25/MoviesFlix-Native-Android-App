@@ -1,4 +1,4 @@
-import { useCallback, type ReactElement } from "react";
+import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { colors } from "@/constants/theme";
@@ -12,12 +12,11 @@ import { PageLoader } from "./loaders/PageLoader";
 type Props = {
   type: "movie" | "tv" | "person";
   path: string;
-  header?: ReactElement;
 };
 
 const cardKey = (item: MediaItem, index: number) => `${item.id}-${index}`;
 
-export default function MediaGrid({ type, path, header }: Props) {
+export default function MediaGrid({ type, path }: Props) {
   const { items, status, loadMore } = useTmdbInfiniteList(path);
   const renderCard = useCallback(({ item }: { item: MediaItem }) => (
     <View style={{ marginHorizontal: 6, marginBottom: 12 }}>
@@ -34,7 +33,6 @@ export default function MediaGrid({ type, path, header }: Props) {
       renderItem={renderCard}
       onEndReachedThreshold={0.5}
       onEndReached={status === "ready" ? loadMore : undefined}
-      ListHeaderComponent={header}
       ListEmptyComponent={status === "loading" ? <PageLoader /> : status === "end" ? (
         <Text style={{ color: colors.muted, padding: 24, textAlign: "center" }}>No results found.</Text>
       ) : null}

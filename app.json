@@ -2,17 +2,15 @@
   "expo": {
     "name": "MoviesFlix",
     "slug": "moviesflix-native",
-    "version": "1.0.5",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "moviesflix",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#300b07",
     "android": {
-      "versionCode": 5,
-      "permissions": [
-        "android.permission.REQUEST_INSTALL_PACKAGES"
-      ],
+      "versionCode": 6,
+      "permissions": ["android.permission.REQUEST_INSTALL_PACKAGES"],
       "adaptiveIcon": {
         "backgroundColor": "#300b07",
         "foregroundImage": "./assets/images/icon.png"
@@ -39,8 +37,18 @@
         {
           "android": {
             "fonts": [
-              { "fontFamily": "Astralaga", "fontDefinitions": [{ "path": "./assets/fonts/astralaga.ttf", "weight": 400 }] },
-              { "fontFamily": "Primary", "fontDefinitions": [{ "path": "./assets/fonts/primary.ttf", "weight": 400 }] }
+              {
+                "fontFamily": "Astralaga",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/astralaga.ttf", "weight": 400 }
+                ]
+              },
+              {
+                "fontFamily": "Primary",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/primary.ttf", "weight": 400 }
+                ]
+              }
             ]
           }
         }

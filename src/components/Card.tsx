@@ -9,6 +9,7 @@ import { fonts } from "@/constants/fonts";
 import { cardImage, mediaTitle, mediaType } from "@/lib/tmdb";
 import type { MediaItem } from "@/lib/types";
 import { StarIcon } from "./icons/StarIcon";
+import { SaveButton } from "./SaveButton";
 
 interface CardProps {
       item: MediaItem;
@@ -26,7 +27,8 @@ export default memo(function Card({ item, type = "movie", width = 150, fluid = f
       const resolvedType = mediaType(item, type);
 
       return (
-            <Pressable sound="navigate" onPress={() => router.push(`/${resolvedType}/${item.id}` as any)} style={fluid ? { width: "100%" } : { width }} className="shrink-0 overflow-hidden rounded-xl">
+            <View style={fluid ? { width: "100%" } : { width }} className="shrink-0 overflow-hidden rounded-xl">
+              <Pressable sound="navigate" accessibilityRole="button" accessibilityLabel={mediaTitle(item)} onPress={() => router.push(`/${resolvedType}/${item.id}` as any)}>
                   <View style={{ backgroundColor: colors.card }} className="overflow-hidden rounded-xl">
                         <View className="relative h-40 w-full sm:h-56">
                               <Image source={src ?? require("@/assets/images/no-image.jpg")} recyclingKey={src} style={{ width: "100%", height: "100%" }} contentFit="cover" />
@@ -56,6 +58,12 @@ export default memo(function Card({ item, type = "movie", width = 150, fluid = f
                               </Text>
                         </View>
                   </View>
-            </Pressable>
+              </Pressable>
+              {resolvedType !== "person" && (
+                <View style={{ position: "absolute", top: 6, right: 6 }}>
+                  <SaveButton item={item} type={resolvedType} shelf="watchLater" />
+                </View>
+              )}
+            </View>
       );
 });

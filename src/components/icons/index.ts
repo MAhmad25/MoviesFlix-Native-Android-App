@@ -1,5 +1,11 @@
 // Metro otherwise includes Lucide's entire icon catalog in the Android bundle.
 export { default as ArrowLeft } from "lucide-react-native/dist/esm/icons/arrow-left";
+export { default as Bookmark } from "lucide-react-native/dist/esm/icons/bookmark";
+export { default as Heart } from "lucide-react-native/dist/esm/icons/heart";
+export { default as History } from "lucide-react-native/dist/esm/icons/history";
+export { default as Library } from "lucide-react-native/dist/esm/icons/library";
+export { default as LayoutGrid } from "lucide-react-native/dist/esm/icons/layout-grid";
+export { default as ChevronRight } from "lucide-react-native/dist/esm/icons/chevron-right";
 export { default as Download } from "lucide-react-native/dist/esm/icons/download";
 export { default as Film } from "lucide-react-native/dist/esm/icons/film";
 export { default as Home } from "lucide-react-native/dist/esm/icons/house";

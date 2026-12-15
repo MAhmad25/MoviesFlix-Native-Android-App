@@ -8,9 +8,12 @@ import TrendingSection from "@/components/TrendingSection";
 const sections = [
   { title: "Trending Now", path: "" },
   { title: "Upcoming Movies", path: "movie/upcoming?page=1" },
-  { title: "Now Playing TV Series", path: "discover/tv?include_adult=true&include_video=true&language=en-US&page=1&sort_by=popularity.desc" },
+  { title: "On the Air", path: "tv/on_the_air?language=en-US&page=1" },
   { title: "Top Rated Movies", path: "movie/top_rated" },
-  { title: "Animated", path: "search/multi?query=animated" },
+  { title: "Top Rated TV Shows", path: "tv/top_rated?language=en-US&page=1" },
+  { title: "In Theaters", path: "movie/now_playing?page=1" },
+  { title: "Animated Movies", path: "discover/movie?with_genres=16&include_adult=false&page=1" },
+  { title: "Documentaries", path: "discover/movie?with_genres=99&include_adult=false&page=1" },
 ];
 
 const renderSection = ({ item, index, extraData }: ListRenderItemInfo<typeof sections[number]>) => (
